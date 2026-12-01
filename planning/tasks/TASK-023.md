@@ -3,7 +3,7 @@
 > **Task ID**: `TASK-023`  
 > **Title**: Real-Time Community Live Chat Room (WebSocket)  
 > **Assignee**: `edith` (Backend) & `thor` (Mobile)  
-> **Status**: `READY`  
+> **Status**: `DONE`  
 > **Priority**: `P2`  
 > **Complexity Tier**: `STANDARD`  
 > **Dependencies**: `TASK-021` (Mobile System Integration - DONE)  

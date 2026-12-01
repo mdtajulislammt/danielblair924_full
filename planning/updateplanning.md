@@ -1,11 +1,11 @@
-# Session Progress & Checkpoint Log: FMC Platform
+# Session Progress & Checkpoint Log: First Mile Club Platform
 
 ## Current Status
-- **Project Phase**: Phase 7 — Client Add-on Integrations & Final Deployment (`TASK-022` to `TASK-024`)
-- **Last Updated**: 2026-11-11
-- **Current Active Task**: [`TASK-022`](tasks/TASK-022.md) (Direct Strava API Auto-Sync & Automated Run Verification) - **READY / IN_PROGRESS**
-- **Assigned Specialist**: `edith` (Backend Specialist) & `thor` (Mobile Specialist)
-- **Overall Status**: `CORE PLATFORM COMPLETE (21/21 DONE) | PHASE 7 ADD-ONS ACTIVATED (TASK-022, TASK-023, TASK-024)`
+- **Project Phase**: Phase 7 — Client Add-on Integrations: **COMPLETE, pending deployment**
+- **Last Updated**: 2026-12-01
+- **Current Active Task**: None. Next: deploy to VPS (see `developement/danielblair924_backend/README.md`) and release build.
+- **Branch**: `feature/finish-all-features` (not yet committed/pushed; commits are manual)
+- **Overall Status**: `24/24 TASKS DONE | DEPLOYMENT + RELEASE BUILD PENDING`
 
 ---
 
@@ -27,20 +27,29 @@
 
 ---
 
-## Active Phase 7 Tasks (Client Add-ons)
-- [ ] [`TASK-022`](tasks/TASK-022.md): Direct Strava API Auto-Sync & Automated Run Verification (`edith` & `thor`).
-- [ ] [`TASK-023`](tasks/TASK-023.md): Real-Time Community Live Chat Room (`edith` & `thor`).
-- [ ] [`TASK-024`](tasks/TASK-024.md): Club Merchandise & Product Showcase Catalog (`edith`, `friday` & `thor`).
+## Phase 7 Tasks (Client Add-ons)
+- [x] [`TASK-022`](tasks/TASK-022.md): Strava auto-sync (badges on sync, all webhook events, deep link return, subscription scripts).
+- [x] [`TASK-023`](tasks/TASK-023.md): Club Chat (socket.io `/chat`, dashboard moderation, Flutter screen).
+- [x] [`TASK-024`](tasks/TASK-024.md): Merchandise showcase (API, `/dashboard/merchandise`, Flutter Club Showcase).
+- [x] Branding FMC → First Mile Club; Android release config; hardcoded credentials removed; Prisma baseline migration.
+
+## Open Items Before Launch
+- [ ] Password-reset email provider (codes are not delivered today).
+- [ ] Club contact email for `CLUB_EMAIL` (Inquire to Buy).
+- [ ] Android SDK + Java 17 on the build machine; upload keystore + `android/key.properties`; build APK/AAB.
+- [ ] Swap to live Strava credentials; request athlete-limit increase; `npm run strava:sub:create` on the VPS.
+- [ ] Pre-existing dead buttons/dummy text on Home: notification bell, "Latest Badge" card, hardcoded "2 upcoming".
 
 ---
 
-## Roadmap Milestone Summary (21/21 Tasks Completed)
+## Roadmap Milestone Summary (24/24 Tasks Completed)
 - **Phase 1: Discovery & Specifications**: TASK-001 (Done)
 - **Phase 2: Database & Backend Architecture**: TASK-002 to TASK-008 (Done)
 - **Phase 3: QA Verification Gate**: TASK-009 (Done)
 - **Phase 4: Admin Dashboard API Integration**: TASK-010 to TASK-014 (Done)
 - **Phase 5: Web Platform Production Audit**: TASK-015 (Done)
 - **Phase 6: Mobile Client API Integration**: TASK-016 to TASK-021 (Done)
+- **Phase 7: Client Add-ons (Strava, Club Chat, Showcase)**: TASK-022 to TASK-024 (Done, pending deployment)
 
 ---
 

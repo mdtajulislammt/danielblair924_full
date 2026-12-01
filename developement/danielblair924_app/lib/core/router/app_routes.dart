@@ -55,6 +55,13 @@ abstract class AppRoutes {
   static const String nfc = '/nfc';
   static const String nfcCheckedInStatus = '/nfc/checkedInStatus';
 
+  // Club Chat
+  static const String clubChat = '/clubChat';
+
+  // Club Showcase
+  static const String clubShowcase = '/clubShowcase';
+  static const String clubShowcaseProduct = '/clubShowcase/product';
+
   static bool isPublicRoute(String location) {
     if (location == AppRoutes.splash) return false;
 

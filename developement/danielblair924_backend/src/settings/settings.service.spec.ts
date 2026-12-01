@@ -66,6 +66,7 @@ describe('SettingsService', () => {
         findUnique: jest.fn(),
         findMany: jest.fn(),
         delete: jest.fn(),
+        deleteMany: jest.fn(),
       },
     };
 
@@ -94,22 +95,23 @@ describe('SettingsService', () => {
         include: {
           notificationSettings: true,
           sessions: {
+            where: { expiresAt: { gt: expect.any(Date) } },
             orderBy: { createdAt: 'desc' },
           },
         },
       });
 
-      expect(result.account).toEqual({
+      expect(result.data.account).toEqual({
         id: 'admin-uuid-1',
         name: 'Super Admin',
         email: 'admin@fmc.com',
         avatarUrl: '/uploads/avatars/admin.png',
         role: 'ADMIN',
       });
-      expect(result.notifications.newSubmissionAlert).toBe(true);
-      expect(result.notifications.weeklySummaryEmail).toBe(false);
-      expect(result.security.sessions).toHaveLength(1);
-      expect(result.security.sessions[0].device).toBe('Chrome on macOS');
+      expect(result.data.notifications.newSubmissionAlert).toBe(true);
+      expect(result.data.notifications.weeklySummaryEmail).toBe(false);
+      expect(result.data.security.sessions).toHaveLength(1);
+      expect(result.data.security.sessions[0].device).toBe('Chrome on macOS');
     });
 
     it('should provide default notification settings when user has no record', async () => {
@@ -120,7 +122,7 @@ describe('SettingsService', () => {
 
       const result = await service.getAdminSettings('admin-uuid-1');
 
-      expect(result.notifications).toEqual({
+      expect(result.data.notifications).toEqual({
         newSubmissionAlert: true,
         newRegistrationAlert: true,
         weeklySummaryEmail: false,
@@ -164,8 +166,8 @@ describe('SettingsService', () => {
           email: 'chief@fmc.com',
         },
       });
-      expect(result.account.name).toBe('Chief Operator');
-      expect(result.account.email).toBe('chief@fmc.com');
+      expect(result.data.account.name).toBe('Chief Operator');
+      expect(result.data.account.email).toBe('chief@fmc.com');
     });
 
     it('should validate current password and update password hash on password change', async () => {
@@ -187,6 +189,9 @@ describe('SettingsService', () => {
         }),
       );
       expect(result.message).toBe('Admin account updated successfully');
+      expect(prisma.userSession.deleteMany).toHaveBeenCalledWith({
+        where: { userId: 'admin-uuid-1' },
+      });
     });
 
     it('should throw BadRequestException if newPassword is provided without currentPassword', async () => {
@@ -256,9 +261,9 @@ describe('SettingsService', () => {
 
       const result = await service.getNotifications('admin-uuid-1');
 
-      expect(result.newSubmissionAlert).toBe(false);
-      expect(result.weeklySummaryEmail).toBe(true);
-      expect(result.badgeEarnedNotifications).toBe(true);
+      expect(result.data.newSubmissionAlert).toBe(false);
+      expect(result.data.weeklySummaryEmail).toBe(true);
+      expect(result.data.badgeEarnedNotifications).toBe(true);
     });
 
     it('should return defaults if no settings record exists', async () => {
@@ -266,12 +271,17 @@ describe('SettingsService', () => {
 
       const result = await service.getNotifications('admin-uuid-1');
 
-      expect(result).toEqual({
+      expect(result.data).toEqual({
         newSubmissionAlert: true,
         newRegistrationAlert: true,
         weeklySummaryEmail: false,
         eventPublishedConfirmation: true,
         badgeEarnedNotifications: false,
+        pushEnabled: true,
+        submissionUpdates: true,
+        newEvents: true,
+        newChallenges: true,
+        newsUpdates: true,
       });
     });
   });
@@ -306,8 +316,8 @@ describe('SettingsService', () => {
         }),
       });
 
-      expect(result.notifications.newSubmissionAlert).toBe(false);
-      expect(result.notifications.weeklySummaryEmail).toBe(true);
+      expect(result.data.notifications.newSubmissionAlert).toBe(false);
+      expect(result.data.notifications.weeklySummaryEmail).toBe(true);
     });
   });
 
@@ -328,12 +338,12 @@ describe('SettingsService', () => {
       const result = await service.getActiveSessions('admin-uuid-1');
 
       expect(prisma.userSession.findMany).toHaveBeenCalledWith({
-        where: { userId: 'admin-uuid-1' },
+        where: { userId: 'admin-uuid-1', expiresAt: { gt: expect.any(Date) } },
         orderBy: { createdAt: 'desc' },
       });
-      expect(result).toHaveLength(1);
-      expect(result[0].device).toBe('Chrome on macOS');
-      expect(result[0].isCurrent).toBe(true);
+      expect(result.data).toHaveLength(1);
+      expect(result.data[0].device).toBe('Chrome on macOS');
+      expect(result.data[0].isCurrent).toBe(true);
     });
   });
 
@@ -350,7 +360,7 @@ describe('SettingsService', () => {
       expect(prisma.userSession.delete).toHaveBeenCalledWith({
         where: { id: 'sess-1' },
       });
-      expect(result.success).toBe(true);
+      expect(result.status).toBe('success');
     });
 
     it('should throw NotFoundException if session does not exist or belongs to another user', async () => {

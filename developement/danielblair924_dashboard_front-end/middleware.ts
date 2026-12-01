@@ -44,7 +44,9 @@ export function middleware(request: NextRequest) {
     pathname.includes("/edite") ||
     pathname.startsWith("/dashboard/challenges/create-challenge") ||
     pathname.startsWith("/dashboard/news/create") ||
-    pathname.startsWith("/dashboard/news/edit");
+    pathname.startsWith("/dashboard/news/edit") ||
+    pathname.startsWith("/dashboard/chat") ||
+    pathname.startsWith("/dashboard/merchandise");
 
   if (token && role === "MEMBER" && isAdminOnlyPath) {
     // Member/runner cannot access admin moderation, user management, or admin creation forms

@@ -1,8 +1,10 @@
 import { jest } from '@jest/globals';
+import bcrypt from 'bcryptjs';
 import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -49,6 +51,14 @@ describe('UsersService', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        {
+          provide: NotificationsService,
+          useValue: {
+            notifyUser: jest.fn(() => Promise.resolve()),
+            notifyAdmins: jest.fn(() => Promise.resolve()),
+            notifyAllMembers: jest.fn(() => Promise.resolve()),
+          },
+        },
         UsersService,
         { provide: PrismaService, useValue: prisma },
       ],
@@ -133,6 +143,44 @@ describe('UsersService', () => {
       expect(result.data.pagination.totalItems).toBe(25);
       expect(result.data.pagination.totalPages).toBe(3);
       expect(result.data.pagination.currentPage).toBe(1);
+    });
+  });
+
+  describe('createMember', () => {
+    const created = {
+      id: 'new-1',
+      email: 'new.runner@example.test',
+      username: 'new.runner',
+      fname: 'New',
+      lname: 'Runner',
+      role: 'MEMBER',
+      status: 'ACTIVE',
+      createdAt: new Date(),
+    };
+
+    beforeEach(() => {
+      prisma.user.findUnique.mockResolvedValue(null);
+      prisma.user.findFirst.mockResolvedValue(null);
+      prisma.user.create.mockResolvedValue(created);
+    });
+
+    it('generates a unique one-time password when none is given (no shared default)', async () => {
+      const first: any = await service.createMember({ email: 'a@example.test' } as any, 'ADMIN');
+      const second: any = await service.createMember({ email: 'b@example.test' } as any, 'ADMIN');
+
+      expect(first.data.temporaryPassword).toEqual(expect.any(String));
+      expect(first.data.temporaryPassword.length).toBeGreaterThanOrEqual(16);
+      expect(first.data.temporaryPassword).not.toBe(second.data.temporaryPassword);
+      const hash = prisma.user.create.mock.calls[0][0].data.passwordHash;
+      expect(await bcrypt.compare(first.data.temporaryPassword, hash)).toBe(true);
+    });
+
+    it('does not return a password when the admin set one', async () => {
+      const res: any = await service.createMember(
+        { email: 'c@example.test', password: 'ChosenByAdmin#2026' } as any,
+        'ADMIN',
+      );
+      expect(res.data.temporaryPassword).toBeUndefined();
     });
   });
 

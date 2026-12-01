@@ -1,12 +1,19 @@
 import { jest } from '@jest/globals';
 import { Test, TestingModule } from '@nestjs/testing';
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { SubmissionsService } from './submissions.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
+import { BadgeAwardService } from '../badges/badge-award.service.js';
 
 describe('SubmissionsService', () => {
   let service: SubmissionsService;
   let prisma: any;
+  let badgeAward: any;
 
   const mockUser = {
     id: 'user-runner-1',
@@ -43,7 +50,12 @@ describe('SubmissionsService', () => {
     createdAt: new Date('2026-08-21T09:00:00Z'),
     updatedAt: new Date('2026-08-21T09:00:00Z'),
     user: mockUser,
-    event: { id: 'evt-10k-1', title: '10K Challenge', distanceType: '10K', eventDate: new Date() },
+    event: {
+      id: 'evt-10k-1',
+      title: '10K Challenge',
+      distanceType: '10K',
+      eventDate: new Date(),
+    },
     challenge: null,
   };
 
@@ -87,9 +99,25 @@ describe('SubmissionsService', () => {
         create: jest.fn(),
       },
     };
+    prisma.$transaction = jest.fn((callback: any) => callback(prisma));
+
+    badgeAward = {
+      onSubmissionApproved: jest.fn(() =>
+        Promise.resolve([{ name: '10K Finisher', slug: '10k-finisher' }]),
+      ),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        {
+          provide: NotificationsService,
+          useValue: {
+            notifyUser: jest.fn(() => Promise.resolve()),
+            notifyAdmins: jest.fn(() => Promise.resolve()),
+            notifyAllMembers: jest.fn(() => Promise.resolve()),
+          },
+        },
+        { provide: BadgeAwardService, useValue: badgeAward },
         SubmissionsService,
         { provide: PrismaService, useValue: prisma },
       ],
@@ -175,7 +203,12 @@ describe('SubmissionsService', () => {
     it('should throw ForbiddenException if user is not author or admin', async () => {
       prisma.submission.findUnique.mockResolvedValue(mockSubmission);
       await expect(
-        service.uploadProofImages('other-user', mockSubmission.id, {}, 'MEMBER'),
+        service.uploadProofImages(
+          'other-user',
+          mockSubmission.id,
+          {},
+          'MEMBER',
+        ),
       ).rejects.toThrow(ForbiddenException);
     });
 
@@ -186,9 +219,13 @@ describe('SubmissionsService', () => {
         stravaImageUrl: '/new/strava.png',
       });
 
-      const res = await service.uploadProofImages(mockUser.id, mockSubmission.id, {
-        stravaImageUrl: '/new/strava.png',
-      });
+      const res = await service.uploadProofImages(
+        mockUser.id,
+        mockSubmission.id,
+        {
+          stravaImageUrl: '/new/strava.png',
+        },
+      );
 
       expect(res.status).toBe('success');
       expect(prisma.submission.update).toHaveBeenCalled();
@@ -204,9 +241,13 @@ describe('SubmissionsService', () => {
         postedOnTikTok: true,
       });
 
-      const res = await service.finalizeSubmission(mockUser.id, mockSubmission.id, {
-        postedOnTikTok: true,
-      });
+      const res = await service.finalizeSubmission(
+        mockUser.id,
+        mockSubmission.id,
+        {
+          postedOnTikTok: true,
+        },
+      );
 
       expect(res.status).toBe('success');
       expect(prisma.submission.update).toHaveBeenCalled();
@@ -244,7 +285,10 @@ describe('SubmissionsService', () => {
       prisma.submission.count.mockResolvedValue(1);
       prisma.submission.findMany.mockResolvedValue([mockSubmission]);
 
-      const res = await service.getMySubmissions(mockUser.id, { page: 1, limit: 10 });
+      const res = await service.getMySubmissions(mockUser.id, {
+        page: 1,
+        limit: 10,
+      });
       expect(res.status).toBe('success');
       expect(res.data.items).toHaveLength(1);
       expect(res.data.pagination.totalItems).toBe(1);
@@ -292,7 +336,7 @@ describe('SubmissionsService', () => {
   });
 
   describe('Admin Moderation: approveSubmission', () => {
-    it('should approve submission, accredit user distance, and check badges', async () => {
+    it('should approve submission, accredit user distance, and award badges', async () => {
       prisma.submission.findUnique.mockResolvedValue({
         ...mockSubmission,
         status: 'PENDING',
@@ -303,29 +347,52 @@ describe('SubmissionsService', () => {
         status: 'APPROVED',
         reviewedAt: new Date(),
       });
-      prisma.user.update.mockResolvedValue({
-        ...mockUser,
-        totalDistanceKm: 52.0,
-      });
-
-      // Badges mock
-      prisma.badge.findUnique.mockResolvedValue(null);
-      prisma.badge.create.mockResolvedValue({
-        id: 'badge-1',
-        slug: '10k-finisher',
-        name: '10K Finisher',
-        description: 'Completed 10k',
-        iconUrl: '/badges/10k.png',
-      });
-      prisma.userBadge.findUnique.mockResolvedValue(null);
-      prisma.userBadge.create.mockResolvedValue({ id: 'ub-1' });
-      prisma.badge.update.mockResolvedValue({});
+      prisma.user.update.mockResolvedValue({ totalDistanceKm: 52.0 });
 
       const res = await service.approveSubmission(mockSubmission.id, 'admin-1');
+
       expect(res.status).toBe('success');
       expect(res.data.submission.status).toBe('APPROVED');
       expect(res.data.userTotalDistanceKm).toBe(52.0);
-      expect(prisma.user.update).toHaveBeenCalled();
+      expect(prisma.user.update).toHaveBeenCalledWith({
+        where: { id: mockUser.id },
+        data: { totalDistanceKm: { increment: 10.0 } },
+        select: { totalDistanceKm: true },
+      });
+      expect(badgeAward.onSubmissionApproved).toHaveBeenCalledWith(
+        mockSubmission.id,
+      );
+      expect(res.data.unlockedBadges).toEqual([
+        { name: '10K Finisher', slug: '10k-finisher' },
+      ]);
+    });
+
+    it('should credit challenge progress when the submission belongs to a challenge', async () => {
+      prisma.submission.findUnique.mockResolvedValue({
+        ...mockSubmission,
+        status: 'PENDING',
+        challengeId: 'challenge-1',
+      });
+      prisma.submission.update.mockResolvedValue({
+        ...mockSubmission,
+        status: 'APPROVED',
+      });
+      prisma.user.update.mockResolvedValue({ totalDistanceKm: 52.0 });
+      prisma.challengeParticipant.findUnique.mockResolvedValue({
+        id: 'cp-1',
+        individualKm: 4,
+      });
+
+      await service.approveSubmission(mockSubmission.id, 'admin-1');
+
+      expect(prisma.challengeParticipant.update).toHaveBeenCalledWith({
+        where: { id: 'cp-1' },
+        data: { individualKm: { increment: 10.0 } },
+      });
+      expect(prisma.challenge.update).toHaveBeenCalledWith({
+        where: { id: 'challenge-1' },
+        data: { currentProgress: { increment: 10.0 } },
+      });
     });
 
     it('should not duplicate distance if submission was already approved', async () => {
@@ -333,14 +400,12 @@ describe('SubmissionsService', () => {
         ...mockSubmission,
         status: 'APPROVED',
       });
-      prisma.submission.update.mockResolvedValue({
-        ...mockSubmission,
-        status: 'APPROVED',
-      });
 
-      const res = await service.approveSubmission(mockSubmission.id, 'admin-1');
-      expect(res.status).toBe('success');
+      await expect(
+        service.approveSubmission(mockSubmission.id, 'admin-1'),
+      ).rejects.toThrow(BadRequestException);
       expect(prisma.user.update).not.toHaveBeenCalled();
+      expect(badgeAward.onSubmissionApproved).not.toHaveBeenCalled();
     });
   });
 
@@ -414,4 +479,3 @@ describe('SubmissionsService', () => {
     });
   });
 });
-

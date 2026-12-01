@@ -53,7 +53,7 @@ export class NewsService {
     const authorName = post.author
       ? `${post.author.fname || ''} ${post.author.lname || ''}`.trim() ||
         post.author.username
-      : 'FMC Admin';
+      : 'First Mile Club Admin';
 
     return {
       id: post.id,

@@ -306,8 +306,13 @@ export class AuthService {
         attempts: 0,
       });
 
-      // In production send real email; in dev log to console for visibility
-      console.log(`[AUTH] 📧 Dispatched password reset OTP to ${cleanEmail}: ${otp} (Expires in 10 mins)`);
+      // TODO(email): no email provider is configured yet, so the code is not delivered.
+      // The OTP is a credential: only print it in local development, never in production logs.
+      if (process.env.NODE_ENV !== 'production') {
+        console.log(`[AUTH] (dev only) Password reset OTP for ${cleanEmail}: ${otp} (expires in 10 mins)`);
+      } else {
+        console.warn(`[AUTH] Password reset requested but email delivery is not configured.`);
+      }
     }
 
     // Security: Never return reset token in response to prevent enumeration/takeover

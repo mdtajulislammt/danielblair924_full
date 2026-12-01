@@ -76,8 +76,8 @@ describe('AuthController', () => {
   });
 
   it('should call authService.logout', async () => {
-    const res = await controller.logout('user-1', { refreshToken: 'ref-token' });
-    expect(authService.logout).toHaveBeenCalledWith('user-1', 'ref-token');
+    const res = await controller.logout('user-1', 'sid-1', { refreshToken: 'ref-token' });
+    expect(authService.logout).toHaveBeenCalledWith('user-1', 'ref-token', 'sid-1');
     expect(res.status).toBe('success');
   });
 

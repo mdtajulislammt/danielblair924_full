@@ -314,7 +314,7 @@ export const EVENTS_CHALLENGES_DATA: EventChallengeCardItem[] = [
     registeredCount: "142",
     status: "Published",
     image: event1,
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/admin/events/1/edit",
   },
   {
@@ -325,7 +325,7 @@ export const EVENTS_CHALLENGES_DATA: EventChallengeCardItem[] = [
     registeredCount: "5K Community Run",
     status: "Published",
     image: event2,
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/admin/events/2/edit",
   },
   {
@@ -336,7 +336,7 @@ export const EVENTS_CHALLENGES_DATA: EventChallengeCardItem[] = [
     registeredCount: "142",
     status: "Published",
     image: event3,
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/admin/events/3/edit",
   },
   {
@@ -347,7 +347,7 @@ export const EVENTS_CHALLENGES_DATA: EventChallengeCardItem[] = [
     registeredCount: "142",
     status: "Published",
     image: event4,
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/admin/events/4/edit",
   },
   {
@@ -358,7 +358,7 @@ export const EVENTS_CHALLENGES_DATA: EventChallengeCardItem[] = [
     registeredCount: "142",
     status: "Published",
     image: event5,
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/admin/events/5/edit",
   },
   {
@@ -369,7 +369,7 @@ export const EVENTS_CHALLENGES_DATA: EventChallengeCardItem[] = [
     registeredCount: "142",
     status: "Published",
     image: event6,
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/admin/events/6/edit",
   },
 ];
@@ -387,7 +387,7 @@ export const CHALLENGES_DATA: EventChallengeCardItem[] = [
     progressText: "342/500 km",
     date: "Sep 10, 2026",
     registeredCount: "142",
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/dashboard/challenges/1",
   },
   {
@@ -400,7 +400,7 @@ export const CHALLENGES_DATA: EventChallengeCardItem[] = [
     subtitle: "Individual challenge",
     date: "Aug 15, 2026",
     registeredCount: "98",
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/dashboard/challenges/2",
   },
   {
@@ -413,7 +413,7 @@ export const CHALLENGES_DATA: EventChallengeCardItem[] = [
     subtitle: "Individual challenge",
     date: "Jul 01, 2026",
     registeredCount: "215",
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/dashboard/challenges/3",
   },
   {
@@ -429,7 +429,7 @@ export const CHALLENGES_DATA: EventChallengeCardItem[] = [
     progressText: "0/500 km",
     date: "Dec 01, 2025",
     registeredCount: "0",
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/dashboard/challenges/4",
   },
   {
@@ -445,7 +445,7 @@ export const CHALLENGES_DATA: EventChallengeCardItem[] = [
     progressText: "0/500 km",
     date: "Dec 01, 2025",
     registeredCount: "0",
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/dashboard/challenges/5",
   },
   {
@@ -461,7 +461,7 @@ export const CHALLENGES_DATA: EventChallengeCardItem[] = [
     progressText: "0/500 km",
     date: "Dec 01, 2025",
     registeredCount: "0",
-    logoText: "FMC",
+    logoText: "First Mile Club",
     editUrl: "/dashboard/challenges/6",
   },
 ];

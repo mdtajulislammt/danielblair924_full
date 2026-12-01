@@ -53,9 +53,9 @@ describe('AdminSettingsController & SettingsController', () => {
       };
       settingsService.getAdminSettings.mockResolvedValue(mockResult);
 
-      const result = await adminController.getSettings(mockAdminId);
+      const result = await adminController.getSettings(mockAdminId, 'sid-1');
 
-      expect(settingsService.getAdminSettings).toHaveBeenCalledWith(mockAdminId);
+      expect(settingsService.getAdminSettings).toHaveBeenCalledWith(mockAdminId, 'sid-1');
       expect(result).toBe(mockResult);
     });
 
@@ -64,9 +64,9 @@ describe('AdminSettingsController & SettingsController', () => {
       const mockResult = { message: 'Updated', account: dto };
       settingsService.updateAdminAccount.mockResolvedValue(mockResult);
 
-      const result = await adminController.updateAccount(mockAdminId, dto);
+      const result = await adminController.updateAccount(mockAdminId, 'sid-1', dto);
 
-      expect(settingsService.updateAdminAccount).toHaveBeenCalledWith(mockAdminId, dto);
+      expect(settingsService.updateAdminAccount).toHaveBeenCalledWith(mockAdminId, dto, 'sid-1');
       expect(result).toBe(mockResult);
     });
 
@@ -85,9 +85,9 @@ describe('AdminSettingsController & SettingsController', () => {
       const mockSessions = [{ id: 'sess-1', device: 'Chrome on macOS' }];
       settingsService.getActiveSessions.mockResolvedValue(mockSessions);
 
-      const result = await adminController.getSessions(mockAdminId);
+      const result = await adminController.getSessions(mockAdminId, 'sid-1');
 
-      expect(settingsService.getActiveSessions).toHaveBeenCalledWith(mockAdminId);
+      expect(settingsService.getActiveSessions).toHaveBeenCalledWith(mockAdminId, 'sid-1');
       expect(result).toBe(mockSessions);
     });
 
@@ -95,9 +95,9 @@ describe('AdminSettingsController & SettingsController', () => {
       const mockResult = { success: true, message: 'Session revoked successfully' };
       settingsService.revokeSession.mockResolvedValue(mockResult);
 
-      const result = await adminController.revokeSession(mockAdminId, 'sess-1');
+      const result = await adminController.revokeSession(mockAdminId, 'sid-1', 'sess-1');
 
-      expect(settingsService.revokeSession).toHaveBeenCalledWith(mockAdminId, 'sess-1');
+      expect(settingsService.revokeSession).toHaveBeenCalledWith(mockAdminId, 'sess-1', 'sid-1');
       expect(result).toBe(mockResult);
     });
   });
@@ -128,9 +128,9 @@ describe('AdminSettingsController & SettingsController', () => {
       const mockSessions = [{ id: 'sess-2', device: 'Safari on iPhone' }];
       settingsService.getActiveSessions.mockResolvedValue(mockSessions);
 
-      const result = await settingsController.getSessions(mockUserId);
+      const result = await settingsController.getSessions(mockUserId, 'sid-2');
 
-      expect(settingsService.getActiveSessions).toHaveBeenCalledWith(mockUserId);
+      expect(settingsService.getActiveSessions).toHaveBeenCalledWith(mockUserId, 'sid-2');
       expect(result).toBe(mockSessions);
     });
 
@@ -138,9 +138,9 @@ describe('AdminSettingsController & SettingsController', () => {
       const mockResult = { success: true };
       settingsService.revokeSession.mockResolvedValue(mockResult);
 
-      const result = await settingsController.revokeSession(mockUserId, 'sess-2');
+      const result = await settingsController.revokeSession(mockUserId, 'sid-2', 'sess-2');
 
-      expect(settingsService.revokeSession).toHaveBeenCalledWith(mockUserId, 'sess-2');
+      expect(settingsService.revokeSession).toHaveBeenCalledWith(mockUserId, 'sess-2', 'sid-2');
       expect(result).toBe(mockResult);
     });
   });

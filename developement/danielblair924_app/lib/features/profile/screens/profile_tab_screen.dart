@@ -302,6 +302,15 @@ class ProfileTabScreen extends ConsumerWidget {
                         onTap: () => context.push(AppRoutes.profileAchivements),
                       ),
                       ProfileMenuItem(
+                        title: 'Club Showcase',
+                        leading: const Icon(
+                          Icons.shopping_bag_outlined,
+                          size: 30,
+                          color: AppColors.primary,
+                        ),
+                        onTap: () => context.push(AppRoutes.clubShowcase),
+                      ),
+                      ProfileMenuItem(
                         title: 'Log Out',
                         leading: const Icon(
                           Icons.logout,

@@ -1,4 +1,4 @@
-# Avengers Task Board: FMC Platform
+# Avengers Task Board: First Mile Club Platform
 
 > **Statuses**: `BACKLOG` | `READY` | `IN_PROGRESS` | `BLOCKED` | `IN_REVIEW` | `FAILED` | `DONE` | `CANCELLED`  
 > **Priorities**: `P0` (Critical) | `P1` (High) | `P2` (Normal) | `P3` (Low)  
@@ -32,9 +32,9 @@
 | [`TASK-019`](tasks/TASK-019.md) | Mobile Events & RATW Interactive Map Integration | `thor` | `TASK-018` | `DONE` | `P1` | `STANDARD` | Passed (`verify-task.sh`) |
 | [`TASK-020`](tasks/TASK-020.md) | Mobile Leaderboard, Profile Stats & News Feed | `thor` | `TASK-019` | `DONE` | `P1` | `STANDARD` | Passed (`verify-task.sh`) |
 | [`TASK-021`](tasks/TASK-021.md) | Mobile End-to-End System Integration & QA Audit | `thanos` / `thor` | `TASK-020` | `DONE` | `P0` | `LIGHT` | Passed (`verify-task.sh`) |
-| [`TASK-022`](tasks/TASK-022.md) | Direct Strava API Auto-Sync & Automated Run Verification | `edith` / `thor` | `TASK-021` | `READY` | `P1` | `HEAVY` | Pending |
-| [`TASK-023`](tasks/TASK-023.md) | Real-Time Community Live Chat Room (WebSocket) | `edith` / `thor` | `TASK-021` | `READY` | `P2` | `STANDARD` | Pending |
-| [`TASK-024`](tasks/TASK-024.md) | Club Merchandise & Product Showcase Catalog | `edith` / `friday` / `thor` | `TASK-021` | `READY` | `P2` | `STANDARD` | Pending |
+| [`TASK-022`](tasks/TASK-022.md) | Direct Strava API Auto-Sync & Automated Run Verification | `edith` / `thor` | `TASK-021` | `DONE` | `P1` | `HEAVY` | Passed: 23 Strava + 5 badge unit tests; webhook create/update/delete/deauth confirmed against Strava API; deep link return; baseline migration verified on clean DB |
+| [`TASK-023`](tasks/TASK-023.md) | Real-Time Community Live Chat Room (WebSocket) | `edith` / `thor` | `TASK-021` | `DONE` | `P2` | `STANDARD` | Passed: 35 backend tests + 32 live two-client socket checks + 14 Flutter tests; `/dashboard/chat` moderation |
+| [`TASK-024`](tasks/TASK-024.md) | Club Merchandise & Product Showcase Catalog | `edith` / `friday` / `thor` | `TASK-021` | `DONE` | `P2` | `STANDARD` | Passed: 14 backend tests + 19 live REST/seed checks + 7 Flutter tests; `/dashboard/merchandise` |
 
 ---
 
@@ -46,7 +46,9 @@
 4. **Phase 4 (Completed)**: Friday connects all Frontend Web pages (Submissions, Members, Events/Challenges, Badges, News, Admin Settings) with live NestJS APIs and preserves all Figma UI styling.
 5. **Phase 5 (Completed)**: Full End-to-End System Integration, Verification & Production Readiness Audit (`TASK-015`). All 15 web & backend platform tasks complete.
 6. **Phase 6 (Completed)**: Mobile Client API Integration & System QA Audit (`TASK-016` to `TASK-021`). Thor connects all 34 Flutter screens with live NestJS REST APIs, implementing secure storage, multipart proof uploads, interactive challenge map synchronization, and real-time runner profile stats. All 21 core platform tasks 100% completed.
-7. **Phase 7 (Active / In Progress)**: Client Add-on Integrations & Final Deployment (`TASK-022` to `TASK-024`):
-   - `TASK-022`: Direct Strava API Auto-Sync & Automated Run Verification.
-   - `TASK-023`: Real-Time Community Live Chat Room (WebSocket Gateway).
-   - `TASK-024`: Club Merchandise & Product Showcase Catalog (Admin + Mobile).
+7. **Phase 7 (Completed, pending deployment)**: Client Add-on Integrations (`TASK-022` to `TASK-024`) on branch `feature/finish-all-features`:
+   - `TASK-022` (DONE): Strava auto-sync. Badges are awarded on Strava runs too (shared `BadgeAwardService`); webhook handles create/update/delete/deauthorize and confirms each event with the Strava API (payloads are unsigned); signed OAuth state; deep link back to the app; `strava:sub:*` scripts. Event progress not tracked (no field on `EventParticipant`). Private Strava activities do not count.
+   - `TASK-023` (DONE): Club Chat on socket.io namespace `/chat` (JWT handshake, rate limit 5 msgs/5 s, typing, online count, replies, images, delete/report), admin moderation page, Flutter "Club Chat" screen (entry: Home header icon).
+   - `TASK-024` (DONE): Merchandise showcase (no cart/checkout): `products` API, `/dashboard/merchandise`, Flutter "Club Showcase" (entry: Profile menu). "Inquire to Buy" needs `CLUB_EMAIL` at build time.
+   - Also done in this phase: FMC → First Mile Club branding; Android release config (`com.firstmileclub.app`, release signing via `key.properties`, INTERNET permission, cleartext off); hardcoded credentials removed; Prisma migrations baseline (`0_init`).
+   - Open before launch: password-reset email delivery (no provider), Strava athlete-limit increase, release keystore + Android SDK on the build machine, live Strava credentials.

@@ -12,7 +12,7 @@ import {
 } from "@/public/demoData/Icons";
 import mainLogo from "@/public/image/mainLogo.png";
 import emptyImg from "@/public/profile.png";
-import { LayoutDashboardIcon, LogOutIcon } from "lucide-react";
+import { LayoutDashboardIcon, LogOutIcon, MessagesSquareIcon, ShoppingBagIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -74,6 +74,18 @@ const navItems: NavItem[] = [
     label: "News",
     href: "/dashboard/news",
     allowedRoles: ["SUPERADMIN", "ADMIN", "MEMBER"],
+  },
+  {
+    icon: ShoppingBagIcon,
+    label: "Merchandise",
+    href: "/dashboard/merchandise",
+    allowedRoles: ["SUPERADMIN", "ADMIN"],
+  },
+  {
+    icon: MessagesSquareIcon,
+    label: "Club Chat",
+    href: "/dashboard/chat",
+    allowedRoles: ["SUPERADMIN", "ADMIN"],
   },
   {
     icon: SettingIcon,

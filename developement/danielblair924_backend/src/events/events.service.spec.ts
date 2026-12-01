@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { EventsService } from './events.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { EventStatus } from '../generated/prisma/client.js';
 
 describe('EventsService', () => {
@@ -52,10 +53,23 @@ describe('EventsService', () => {
         findMany: jest.fn(),
         count: jest.fn(),
       },
+      eventParticipant: {
+        findUnique: jest.fn(),
+        create: jest.fn(),
+      },
+      $transaction: jest.fn((callback: any) => callback(prisma)),
     };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        {
+          provide: NotificationsService,
+          useValue: {
+            notifyUser: jest.fn(() => Promise.resolve()),
+            notifyAdmins: jest.fn(() => Promise.resolve()),
+            notifyAllMembers: jest.fn(() => Promise.resolve()),
+          },
+        },
         EventsService,
         { provide: PrismaService, useValue: prisma },
       ],
@@ -209,10 +223,16 @@ describe('EventsService', () => {
         registeredCount: 43,
       });
 
+      prisma.eventParticipant.findUnique.mockResolvedValue(null);
+      prisma.eventParticipant.create.mockResolvedValue({ id: 'ep-1' });
+
       const result = await service.joinEvent('evt-uuid-1', 'runner-user-1');
       expect(result.status).toBe('success');
       expect(result.data.registeredCount).toBe(43);
       expect(prisma.event.update).toHaveBeenCalled();
+      expect(prisma.eventParticipant.create).toHaveBeenCalledWith({
+        data: { eventId: 'evt-uuid-1', userId: 'runner-user-1' },
+      });
     });
 
     it('should throw NotFoundException if joining non-existent event', async () => {

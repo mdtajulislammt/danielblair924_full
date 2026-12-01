@@ -15,6 +15,8 @@ const ADMIN_ONLY_PATHS = [
   "/dashboard/challenges/create-challenge",
   "/dashboard/news/create",
   "/dashboard/news/edit",
+  "/dashboard/chat",
+  "/dashboard/merchandise",
 ];
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {

@@ -3,23 +3,40 @@ import { PrismaClient } from '../dist/src/generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
+import fs from 'node:fs';
+import path from 'node:path';
 
-const connectionString =
-  process.env.DATABASE_URL ||
-  'postgresql://postgres:root@127.0.0.1:5434/testdb?schema=public';
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  console.error('❌ DATABASE_URL is not set. Refusing to seed.');
+  process.exit(1);
+}
 
 const pool = new pg.Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
+/** Seed passwords must come from the environment: no shared default credentials. */
+function requiredSeedPassword(key) {
+  const value = process.env[key];
+  if (!value || value.length < 12) {
+    console.error(`❌ ${key} must be set (min 12 characters). Refusing to seed.`);
+    process.exit(1);
+  }
+  return value;
+}
+
 async function main() {
-  console.log('🌱 Starting Rich FMC Platform Database Seed...');
+  console.log('🌱 Starting First Mile Club Database Seed...');
   console.log('Connecting to:', connectionString);
 
   // Strong production-grade distinct passwords for seed accounts
-  const superAdminPassword = process.env.SEED_SUPERADMIN_PASSWORD || 'FMC_Admin#Secure2026!';
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'FMC_Moderator#2026!';
-  const memberPassword = process.env.SEED_MEMBER_PASSWORD || 'FMC_Runner#Club2026!';
+  const superAdminPassword =
+    requiredSeedPassword('SEED_SUPERADMIN_PASSWORD');
+  const adminPassword =
+    requiredSeedPassword('SEED_ADMIN_PASSWORD');
+  const memberPassword =
+    requiredSeedPassword('SEED_MEMBER_PASSWORD');
 
   const superAdminHash = await bcrypt.hash(superAdminPassword, 10);
   const adminHash = await bcrypt.hash(adminPassword, 10);
@@ -35,19 +52,20 @@ async function main() {
       passwordHash: superAdminHash,
       role: 'SUPERADMIN',
       status: 'ACTIVE',
-      fname: 'FMC',
-      lname: 'SuperAdmin',
+      fname: 'First Mile Club',
+      lname: 'Admin',
       username: 'superadmin',
     },
     create: {
       email: 'admin@fmc.com',
       username: 'superadmin',
       passwordHash: superAdminHash,
-      fname: 'FMC',
-      lname: 'SuperAdmin',
+      fname: 'First Mile Club',
+      lname: 'Admin',
       role: 'SUPERADMIN',
       status: 'ACTIVE',
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+      avatarUrl:
+        'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
       country: 'United Kingdom',
       city: 'London',
     },
@@ -73,7 +91,8 @@ async function main() {
       lname: 'Jenkins',
       role: 'ADMIN',
       status: 'ACTIVE',
-      avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150',
+      avatarUrl:
+        'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150',
       country: 'United Kingdom',
       city: 'Manchester',
     },
@@ -101,7 +120,8 @@ async function main() {
       role: 'MEMBER',
       status: 'ACTIVE',
       totalDistanceKm: 142.5,
-      avatarUrl: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150',
+      avatarUrl:
+        'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150',
       country: 'United Kingdom',
       city: 'London',
     },
@@ -128,7 +148,8 @@ async function main() {
       role: 'MEMBER',
       status: 'ACTIVE',
       totalDistanceKm: 88.0,
-      avatarUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150',
+      avatarUrl:
+        'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150',
       country: 'United Kingdom',
       city: 'Edinburgh',
     },
@@ -155,7 +176,8 @@ async function main() {
       role: 'MEMBER',
       status: 'ACTIVE',
       totalDistanceKm: 65.2,
-      avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
+      avatarUrl:
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
       country: 'United Kingdom',
       city: 'Bristol',
     },
@@ -182,7 +204,8 @@ async function main() {
       role: 'MEMBER',
       status: 'ACTIVE',
       totalDistanceKm: 110.8,
-      avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
+      avatarUrl:
+        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
       country: 'United Kingdom',
       city: 'Birmingham',
     },
@@ -197,14 +220,15 @@ async function main() {
     {
       slug: 'centurion-pacer',
       name: 'Centurion Pacer',
-      description: 'Completed 100km total recorded distance across FMC events.',
+      description: 'Completed 100km total recorded distance across First Mile Club events.',
       tagType: 'EVENT',
       iconUrl: 'https://placehold.co/100x100/10b981/ffffff?text=100K',
     },
     {
       slug: 'global-trailblazer',
       name: 'Global Trailblazer',
-      description: 'Submitted 10 verified runs towards the Round Along The World challenge.',
+      description:
+        'Submitted 10 verified runs towards the Round Along The World challenge.',
       tagType: 'RATW',
       iconUrl: 'https://placehold.co/100x100/3b82f6/ffffff?text=RATW',
     },
@@ -218,7 +242,7 @@ async function main() {
     {
       slug: 'first-mile-finisher',
       name: 'First Mile Finisher',
-      description: 'Completed and verified your very first official FMC mile.',
+      description: 'Completed and verified your very first official First Mile Club mile.',
       tagType: 'SPECIAL',
       iconUrl: 'https://placehold.co/100x100/f59e0b/ffffff?text=1stMile',
     },
@@ -253,22 +277,26 @@ async function main() {
     where: { id: 'e1000000-0000-0000-0000-000000000001' },
     update: {
       title: 'London Thames Sunrise 10K',
-      description: 'Kick off your morning running along the scenic River Thames in central London.',
+      description:
+        'Kick off your morning running along the scenic River Thames in central London.',
       status: 'PUBLISHED',
       distanceType: '10K',
       category: 'Road Race',
       eventDate: new Date('2026-12-05T08:00:00Z'),
-      coverImageUrl: 'https://images.unsplash.com/photo-1513593771513-7b58b6c4af38?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1513593771513-7b58b6c4af38?w=800',
     },
     create: {
       id: 'e1000000-0000-0000-0000-000000000001',
       title: 'London Thames Sunrise 10K',
-      description: 'Kick off your morning running along the scenic River Thames in central London.',
+      description:
+        'Kick off your morning running along the scenic River Thames in central London.',
       status: 'PUBLISHED',
       distanceType: '10K',
       category: 'Road Race',
       eventDate: new Date('2026-12-05T08:00:00Z'),
-      coverImageUrl: 'https://images.unsplash.com/photo-1513593771513-7b58b6c4af38?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1513593771513-7b58b6c4af38?w=800',
       registeredCount: 4,
     },
   });
@@ -277,22 +305,26 @@ async function main() {
     where: { id: 'e2000000-0000-0000-0000-000000000002' },
     update: {
       title: 'Highland Trail Half Marathon',
-      description: 'A breathtaking and challenging half marathon through rugged Scottish hills.',
+      description:
+        'A breathtaking and challenging half marathon through rugged Scottish hills.',
       status: 'PUBLISHED',
       distanceType: 'Half Marathon',
       category: 'Trail',
       eventDate: new Date('2026-12-20T09:30:00Z'),
-      coverImageUrl: 'https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=800',
     },
     create: {
       id: 'e2000000-0000-0000-0000-000000000002',
       title: 'Highland Trail Half Marathon',
-      description: 'A breathtaking and challenging half marathon through rugged Scottish hills.',
+      description:
+        'A breathtaking and challenging half marathon through rugged Scottish hills.',
       status: 'PUBLISHED',
       distanceType: 'Half Marathon',
       category: 'Trail',
       eventDate: new Date('2026-12-20T09:30:00Z'),
-      coverImageUrl: 'https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=800',
       registeredCount: 2,
     },
   });
@@ -301,22 +333,26 @@ async function main() {
     where: { id: 'e3000000-0000-0000-0000-000000000003' },
     update: {
       title: 'New Year Midnight 5K',
-      description: 'Celebrate the arrival of the New Year under the stars with FMC club runners.',
+      description:
+        'Celebrate the arrival of the New Year under the stars with First Mile Club runners.',
       status: 'PUBLISHED',
       distanceType: '5K',
       category: 'Night Run',
       eventDate: new Date('2026-12-31T23:50:00Z'),
-      coverImageUrl: 'https://images.unsplash.com/photo-1486218119243-13883505764c?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1486218119243-13883505764c?w=800',
     },
     create: {
       id: 'e3000000-0000-0000-0000-000000000003',
       title: 'New Year Midnight 5K',
-      description: 'Celebrate the arrival of the New Year under the stars with FMC club runners.',
+      description:
+        'Celebrate the arrival of the New Year under the stars with First Mile Club runners.',
       status: 'PUBLISHED',
       distanceType: '5K',
       category: 'Night Run',
       eventDate: new Date('2026-12-31T23:50:00Z'),
-      coverImageUrl: 'https://images.unsplash.com/photo-1486218119243-13883505764c?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1486218119243-13883505764c?w=800',
       registeredCount: 3,
     },
   });
@@ -330,7 +366,8 @@ async function main() {
     where: { id: 'c1000000-0000-0000-0000-000000000001' },
     update: {
       title: 'Round Along The World 2026',
-      description: 'Unite runners globally to conquer the equator distance of 40,075 km collectively.',
+      description:
+        'Unite runners globally to conquer the equator distance of 40,075 km collectively.',
       scope: 'COMMUNITY_WIDE',
       status: 'ACTIVE',
       startDate: new Date('2026-01-01'),
@@ -338,12 +375,14 @@ async function main() {
       targetProgress: 40075.0,
       currentProgress: 1845.2,
       progressUnit: 'km',
-      coverImageUrl: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=800',
     },
     create: {
       id: 'c1000000-0000-0000-0000-000000000001',
       title: 'Round Along The World 2026',
-      description: 'Unite runners globally to conquer the equator distance of 40,075 km collectively.',
+      description:
+        'Unite runners globally to conquer the equator distance of 40,075 km collectively.',
       scope: 'COMMUNITY_WIDE',
       status: 'ACTIVE',
       startDate: new Date('2026-01-01'),
@@ -351,7 +390,8 @@ async function main() {
       targetProgress: 40075.0,
       currentProgress: 1845.2,
       progressUnit: 'km',
-      coverImageUrl: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=800',
     },
   });
 
@@ -359,7 +399,8 @@ async function main() {
     where: { id: 'c2000000-0000-0000-0000-000000000002' },
     update: {
       title: 'December 100K Endurance Streak',
-      description: 'Record a total of 100km individually within the month of December.',
+      description:
+        'Record a total of 100km individually within the month of December.',
       scope: 'INDIVIDUAL',
       status: 'ACTIVE',
       startDate: new Date('2026-12-01'),
@@ -367,12 +408,14 @@ async function main() {
       targetProgress: 100.0,
       currentProgress: 42.0,
       progressUnit: 'km',
-      coverImageUrl: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800',
     },
     create: {
       id: 'c2000000-0000-0000-0000-000000000002',
       title: 'December 100K Endurance Streak',
-      description: 'Record a total of 100km individually within the month of December.',
+      description:
+        'Record a total of 100km individually within the month of December.',
       scope: 'INDIVIDUAL',
       status: 'ACTIVE',
       startDate: new Date('2026-12-01'),
@@ -380,7 +423,8 @@ async function main() {
       targetProgress: 100.0,
       currentProgress: 42.0,
       progressUnit: 'km',
-      coverImageUrl: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800',
     },
   });
 
@@ -402,7 +446,8 @@ async function main() {
       runDate: new Date('2026-11-17T07:30:00Z'),
       status: 'PENDING',
       source: 'MANUAL',
-      stravaImageUrl: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=600',
+      stravaImageUrl:
+        'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=600',
       postedOnTikTok: true,
       taggedClub: true,
       usedHashtag: true,
@@ -419,7 +464,8 @@ async function main() {
       runDate: new Date('2026-11-16T18:20:00Z'),
       status: 'PENDING',
       source: 'STRAVA_AUTO',
-      stravaImageUrl: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=600',
+      stravaImageUrl:
+        'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=600',
       postedOnTikTok: false,
       taggedClub: true,
       usedHashtag: true,
@@ -436,7 +482,8 @@ async function main() {
       runDate: new Date('2026-11-15T09:00:00Z'),
       status: 'APPROVED',
       source: 'MANUAL',
-      stravaImageUrl: 'https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=600',
+      stravaImageUrl:
+        'https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?w=600',
       postedOnTikTok: true,
       taggedClub: true,
       usedHashtag: true,
@@ -455,7 +502,8 @@ async function main() {
       runDate: new Date('2026-11-14T20:15:00Z'),
       status: 'APPROVED',
       source: 'MANUAL',
-      stravaImageUrl: 'https://images.unsplash.com/photo-1486218119243-13883505764c?w=600',
+      stravaImageUrl:
+        'https://images.unsplash.com/photo-1486218119243-13883505764c?w=600',
       postedOnTikTok: true,
       taggedClub: true,
       usedHashtag: true,
@@ -475,7 +523,8 @@ async function main() {
       status: 'REJECTED',
       rejectionReason: 'GPS evidence image was unreadable / corrupt.',
       source: 'MANUAL',
-      stravaImageUrl: 'https://images.unsplash.com/photo-1513593771513-7b58b6c4af38?w=600',
+      stravaImageUrl:
+        'https://images.unsplash.com/photo-1513593771513-7b58b6c4af38?w=600',
       postedOnTikTok: false,
       taggedClub: false,
       usedHashtag: false,
@@ -507,19 +556,21 @@ async function main() {
   await prisma.newsPost.upsert({
     where: { id: 'n1000000-0000-0000-0000-000000000001' },
     update: {
-      title: 'Welcome to the FMC Global Season 2026',
-      body: '<p>Welcome runners, admins, and pacing enthusiasts to the newly revamped FMC portal. Join our upcoming 10K events and log your runs seamlessly via Strava auto-sync!</p>',
+      title: 'Welcome to the First Mile Club Global Season 2026',
+      body: '<p>Welcome runners, admins, and pacing enthusiasts to the newly revamped First Mile Club portal. Join our upcoming 10K events and log your runs seamlessly via Strava auto-sync!</p>',
       status: 'PUBLISHED',
       publishDate: new Date('2026-11-01T00:00:00Z'),
-      coverImageUrl: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800',
     },
     create: {
       id: 'n1000000-0000-0000-0000-000000000001',
-      title: 'Welcome to the FMC Global Season 2026',
-      body: '<p>Welcome runners, admins, and pacing enthusiasts to the newly revamped FMC portal. Join our upcoming 10K events and log your runs seamlessly via Strava auto-sync!</p>',
+      title: 'Welcome to the First Mile Club Global Season 2026',
+      body: '<p>Welcome runners, admins, and pacing enthusiasts to the newly revamped First Mile Club portal. Join our upcoming 10K events and log your runs seamlessly via Strava auto-sync!</p>',
       status: 'PUBLISHED',
       publishDate: new Date('2026-11-01T00:00:00Z'),
-      coverImageUrl: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800',
       authorId: superAdmin.id,
     },
   });
@@ -527,19 +578,21 @@ async function main() {
   const news2 = await prisma.newsPost.upsert({
     where: { id: 'n2000000-0000-0000-0000-000000000002' },
     update: {
-      title: 'FMC Round Along The World Milestone: 1,800+ KM Conquered',
+      title: 'First Mile Club Run Around The World Milestone: 1,800+ KM Conquered',
       body: '<p>Our club community has officially surpassed the 1,800 kilometer mark in our equator challenge! Keep submitting your verified runs to earn the exclusive Global Trailblazer badge.</p>',
       status: 'PUBLISHED',
       publishDate: new Date('2026-11-15T00:00:00Z'),
-      coverImageUrl: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=800',
     },
     create: {
       id: 'n2000000-0000-0000-0000-000000000002',
-      title: 'FMC Round Along The World Milestone: 1,800+ KM Conquered',
+      title: 'First Mile Club Run Around The World Milestone: 1,800+ KM Conquered',
       body: '<p>Our club community has officially surpassed the 1,800 kilometer mark in our equator challenge! Keep submitting your verified runs to earn the exclusive Global Trailblazer badge.</p>',
       status: 'PUBLISHED',
       publishDate: new Date('2026-11-15T00:00:00Z'),
-      coverImageUrl: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=800',
+      coverImageUrl:
+        'https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=800',
       authorId: superAdmin.id,
     },
   });
@@ -562,6 +615,98 @@ async function main() {
       weeklySummaryEmail: false,
     },
   });
+
+  // ---------------------------------------------------------------------------
+  // 8. SEED SAMPLE MERCHANDISE (Club Showcase)
+  // Clearly marked samples so the showcase is not empty on a fresh install.
+  // Images are copied from prisma/seed-assets/products into uploads/products.
+  // Existing products are never overwritten (update: {}), so admin edits survive.
+  // ---------------------------------------------------------------------------
+  const seedAssetDir = path.resolve(
+    process.cwd(),
+    'prisma/seed-assets/products',
+  );
+  const productUploadDir = path.resolve(process.cwd(), 'uploads/products');
+  fs.mkdirSync(productUploadDir, { recursive: true });
+  for (const file of fs.readdirSync(seedAssetDir)) {
+    const target = path.join(productUploadDir, file);
+    if (!fs.existsSync(target))
+      fs.copyFileSync(path.join(seedAssetDir, file), target);
+  }
+
+  const sampleNote =
+    'Sample product: edit or delete it in the admin dashboard under Merchandise.';
+  const sampleProducts = [
+    {
+      id: 'f1000000-0000-0000-0000-000000000001',
+      title: 'First Mile Club Tee (Sample)',
+      description: `Lightweight technical running tee with the First Mile Club logo. ${sampleNote}`,
+      price: '25.00',
+      category: 'APPAREL',
+      imageUrl: '/uploads/products/sample-club-tee.jpg',
+      sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+      isFeatured: true,
+      sortOrder: 1,
+    },
+    {
+      id: 'f1000000-0000-0000-0000-000000000002',
+      title: 'First Mile Club Hoodie (Sample)',
+      description: `Warm brushed-fleece hoodie for cold starts and post-run coffee. ${sampleNote}`,
+      price: '45.00',
+      category: 'APPAREL',
+      imageUrl: '/uploads/products/sample-club-hoodie.jpg',
+      sizes: ['S', 'M', 'L', 'XL'],
+      isFeatured: false,
+      sortOrder: 2,
+    },
+    {
+      id: 'f1000000-0000-0000-0000-000000000003',
+      title: 'Finisher Medal (Sample)',
+      description: `Die-cast finisher medal on a club ribbon, awarded for completing a club event. ${sampleNote}`,
+      price: '12.00',
+      category: 'MEDALS',
+      imageUrl: '/uploads/products/sample-finisher-medal.jpg',
+      sizes: [],
+      isFeatured: true,
+      sortOrder: 3,
+    },
+    {
+      id: 'f1000000-0000-0000-0000-000000000004',
+      title: 'Club Running Cap (Sample)',
+      description: `Breathable quick-dry running cap with an adjustable strap. ${sampleNote}`,
+      price: '18.00',
+      category: 'ACCESSORIES',
+      imageUrl: '/uploads/products/sample-running-cap.jpg',
+      sizes: ['One size'],
+      isFeatured: false,
+      sortOrder: 4,
+    },
+    {
+      id: 'f1000000-0000-0000-0000-000000000005',
+      title: 'Club Water Bottle (Sample)',
+      description: `750 ml BPA-free squeeze bottle for long runs. ${sampleNote}`,
+      price: '10.00',
+      category: 'ACCESSORIES',
+      imageUrl: '/uploads/products/sample-water-bottle.jpg',
+      sizes: [],
+      isFeatured: false,
+      sortOrder: 5,
+    },
+  ];
+
+  for (const product of sampleProducts) {
+    await prisma.product.upsert({
+      where: { id: product.id },
+      update: {},
+      create: {
+        ...product,
+        currency: 'GBP',
+        galleryImages: [],
+        isActive: true,
+      },
+    });
+  }
+  console.log(`✔ Seeded ${sampleProducts.length} sample merchandise products`);
 
   console.log('✅ Rich Database Seed Completed Successfully!');
 }

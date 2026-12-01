@@ -79,7 +79,7 @@ export default function NewsDetailsModal({
             </div>
             <div>
               <span className="text-xs font-semibold text-stone-400 uppercase tracking-wider block">
-                FMC Club News
+                First Mile Club News
               </span>
               <span
                 className={`inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${

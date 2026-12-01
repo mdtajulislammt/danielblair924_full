@@ -1,5 +1,5 @@
 /**
- * Comprehensive Integration & Auth Test Suite for FMC Frontend Services
+ * Comprehensive Integration & Auth Test Suite for First Mile Club Frontend Services
  * Verifies all frontend services, route protection, and token injection.
  */
 import assert from "node:assert";
@@ -16,7 +16,7 @@ import { NewsService } from "../service/news/news.service";
 import { SettingsService } from "../service/settings/settings.service";
 
 console.log("========================================================");
-console.log("🛡️  FMC FULL-STACK FRONTEND SERVICE INTEGRATION AUDIT");
+console.log("🛡️  FIRST MILE CLUB FULL-STACK FRONTEND SERVICE INTEGRATION AUDIT");
 console.log("========================================================");
 
 let passedCount = 0;

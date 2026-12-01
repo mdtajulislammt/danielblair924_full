@@ -27,7 +27,7 @@ class NfcCheckedInStatusScreen extends StatelessWidget {
     final title = args.eventTitle ?? 'Mountain Trail Challenge 2025';
     final timeStr = args.checkedInAt != null
         ? DateTime.tryParse(args.checkedInAt!)?.toLocal().toString().substring(0, 16) ?? args.checkedInAt!
-        : 'Official FMC Check-in verified';
+        : 'Official First Mile Club check-in verified';
 
     return Scaffold(
       extendBody: true,

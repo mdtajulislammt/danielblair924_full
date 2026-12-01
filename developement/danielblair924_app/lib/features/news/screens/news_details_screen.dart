@@ -26,7 +26,7 @@ Lace up, hit the trails, and be part of an unforgettable adventure. Are you read
 Event Highlights:
 • Multiple trail distances for all fitness levels.
 • Stunning mountain routes & scenic checkpoints
-• Finisher medals & exclusive FMC rewards
+• Finisher medals & exclusive First Mile Club rewards
 • Community vibes and unforgettable moments
 
 Mark your calendar and get ready. The mountains are calling!

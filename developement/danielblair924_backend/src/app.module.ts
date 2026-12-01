@@ -12,6 +12,8 @@ import { NewsModule } from './news/news.module.js';
 import { SettingsModule } from './settings/settings.module.js';
 import { StravaModule } from './strava/strava.module.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
+import { ChatModule } from './chat/chat.module.js';
+import { ProductsModule } from './products/products.module.js';
 
 @Module({
   imports: [
@@ -26,9 +28,10 @@ import { NotificationsModule } from './notifications/notifications.module.js';
     SettingsModule,
     StravaModule,
     NotificationsModule,
+    ChatModule,
+    ProductsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
 })
 export class AppModule {}
-

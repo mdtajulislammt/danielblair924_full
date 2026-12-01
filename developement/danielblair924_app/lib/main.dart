@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'core/deep_links/deep_link_listener.dart';
 import 'core/router/router.dart';
 import 'core/theme/theme.dart';
 
@@ -37,6 +38,9 @@ class MyApp extends ConsumerWidget {
 
     return MaterialApp.router(
       routerConfig: router,
+      scaffoldMessengerKey: rootScaffoldMessengerKey,
+      builder: (context, child) =>
+          DeepLinkListener(child: child ?? const SizedBox.shrink()),
       theme: AppTheme.dark,
       themeMode: ThemeMode.dark,
       debugShowCheckedModeBanner: false,

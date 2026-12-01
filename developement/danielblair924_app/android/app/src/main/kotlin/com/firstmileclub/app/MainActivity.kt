@@ -1,4 +1,4 @@
-package com.example.first_mile_club
+package com.firstmileclub.app
 
 import io.flutter.embedding.android.FlutterActivity
 

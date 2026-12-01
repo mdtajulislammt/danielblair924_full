@@ -56,6 +56,8 @@ dependencies:
   flutter_secure_storage: ^9.2.4
   url_launcher: ^6.3.2
   cross_file: ^0.3.5+2
+  app_links: ^7.2.2
+  socket_io_client: ^3.1.6
   # geolocator: ^13.0.2
 
 dev_dependencies:
@@ -125,5 +127,8 @@ flutter_launcher_icons:
   ios: true
   image_path: "assets/images/app_icon.png"
   remove_alpha_ios: true
-  adaptive_icon_background: "#1A1A2E"
+  adaptive_icon_background: "#000000"
   adaptive_icon_foreground: "assets/images/app_icon.png"
+  # Keep "FIRST MILE CLUB" inside Android's circular/rounded icon mask.
+  adaptive_icon_foreground_inset: 22
+  min_sdk_android: 24

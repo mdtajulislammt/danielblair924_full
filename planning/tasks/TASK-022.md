@@ -3,7 +3,7 @@
 > **Task ID**: `TASK-022`  
 > **Title**: Direct Strava API Auto-Sync & Automated Run Verification  
 > **Assignee**: `edith` (Backend) & `thor` (Mobile)  
-> **Status**: `READY`  
+> **Status**: `DONE`  
 > **Priority**: `P1`  
 > **Complexity Tier**: `HEAVY`  
 > **Dependencies**: `TASK-021` (Mobile System Integration - DONE)  

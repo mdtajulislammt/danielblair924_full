@@ -15,7 +15,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>first_mile_club</string>
+		<string>First Mile Club</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>
@@ -69,6 +69,25 @@
 		<key>UIStatusBarHidden</key>
 		<true/>
 		<key>UIViewControllerBasedStatusBarAppearance</key>
+		<false/>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>First Mile Club uses your photos so you can upload run proof and share pictures in Club Chat.</string>
+		<key>NSCameraUsageDescription</key>
+		<string>First Mile Club uses the camera so you can photograph run proof and share pictures in Club Chat.</string>
+		<key>CFBundleURLTypes</key>
+		<array>
+			<dict>
+				<key>CFBundleTypeRole</key>
+				<string>Viewer</string>
+				<key>CFBundleURLName</key>
+				<string>com.firstmileclub.app.deeplink</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>firstmileclub</string>
+				</array>
+			</dict>
+		</array>
+		<key>FlutterDeepLinkingEnabled</key>
 		<false/>
 	</dict>
 </plist>

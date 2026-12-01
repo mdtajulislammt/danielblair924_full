@@ -19,4 +19,3 @@ export class StravaWebhookEventDto {
   event_time: number;
   updates?: Record<string, any>;
 }
-

@@ -62,11 +62,26 @@ class ApiClient {
     }
   }
 
+  /// Server origin without the trailing `/api`, e.g. `https://bapi.firstmileclub.co.uk`.
+  /// Used for socket.io and for media paths like `/uploads/...`.
+  static String get serverOrigin =>
+      instance.dio.options.baseUrl.replaceFirst(RegExp(r'/api/?$'), '');
+
+  /// Turns a server media path (`/uploads/chat/x.png`) into an absolute URL.
+  /// Absolute URLs are returned unchanged; empty input returns null.
+  static String? resolveMediaUrl(String? path) {
+    if (path == null || path.trim().isEmpty) return null;
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    return '$serverOrigin${path.startsWith('/') ? '' : '/'}$path';
+  }
+
   static String _resolveBaseUrl() {
     try {
-      final url = AppConfig.serverBaseUrl;
-      return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
+      return AppConfig.serverBaseUrl;
     } catch (_) {
+      // A release build without API_BASE_URL must fail loudly, never silently
+      // talk to localhost.
+      if (kReleaseMode) rethrow;
       return 'http://localhost:4000/api';
     }
   }

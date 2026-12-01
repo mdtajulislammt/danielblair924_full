@@ -54,6 +54,11 @@ class _HomeTabScreenState extends ConsumerState<HomeTabScreen> {
 
         actions: [
           IconButton(
+            icon: const Icon(Icons.forum_outlined),
+            tooltip: 'Club Chat',
+            onPressed: () => context.push(AppRoutes.clubChat),
+          ),
+          IconButton(
             icon: SvgIcon(Assets.icons.notificationBellDot, themeColor: false),
             onPressed: () {},
           ),

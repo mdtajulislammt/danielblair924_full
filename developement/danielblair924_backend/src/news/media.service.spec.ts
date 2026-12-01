@@ -59,7 +59,11 @@ describe('MediaService', () => {
         originalname: 'banner.png',
         mimetype: 'image/png',
         size: 2048,
-        buffer: Buffer.from('image bytes'),
+        // Real PNG signature so the magic-bytes check passes
+        buffer: Buffer.concat([
+          Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+          Buffer.from('image bytes'),
+        ]),
       };
 
       const result = await service.saveFile(mockImage as any, 'news');

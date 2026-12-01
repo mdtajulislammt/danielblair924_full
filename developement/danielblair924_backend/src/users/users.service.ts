@@ -7,6 +7,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
@@ -494,7 +495,12 @@ export class UsersService {
       throw new UnauthorizedException('Only a SUPERADMIN can create another SUPERADMIN account');
     }
 
-    const rawPassword = dto.password || 'FMC_Welcome_2026!';
+    // No shared default password: if the admin did not set one, generate a
+    // random one-time password and return it once, to the creating admin only.
+    const temporaryPassword = dto.password
+      ? undefined
+      : randomBytes(12).toString('base64url');
+    const rawPassword = dto.password || temporaryPassword!;
     const passwordHash = await bcrypt.hash(rawPassword, 10);
 
     const user = await this.prisma.user.create({
@@ -531,8 +537,10 @@ export class UsersService {
 
     return {
       status: 'success',
-      data: user,
-      message: 'Member created successfully',
+      data: temporaryPassword ? { ...user, temporaryPassword } : user,
+      message: temporaryPassword
+        ? 'Member created. Share the temporary password securely; it is shown only once.'
+        : 'Member created successfully',
     };
   }
 

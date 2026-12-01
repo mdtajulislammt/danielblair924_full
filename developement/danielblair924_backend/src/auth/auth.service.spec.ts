@@ -4,6 +4,7 @@ import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import bcrypt from 'bcryptjs';
 
 describe('AuthService', () => {
@@ -46,6 +47,14 @@ describe('AuthService', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        {
+          provide: NotificationsService,
+          useValue: {
+            notifyUser: jest.fn(() => Promise.resolve()),
+            notifyAdmins: jest.fn(() => Promise.resolve()),
+            notifyAllMembers: jest.fn(() => Promise.resolve()),
+          },
+        },
         AuthService,
         { provide: PrismaService, useValue: prisma },
         { provide: JwtService, useValue: jwt },
@@ -169,6 +178,12 @@ describe('AuthService', () => {
   describe('verifyOtp', () => {
     it('should verify OTP and return reset token', async () => {
       prisma.user.findUnique.mockResolvedValue(mockUser);
+      // OTPs are held in an in-memory store after forgotPassword(); seed one directly.
+      (service as any).otpStore.set('runner@fmc.com', {
+        hashedOtp: bcrypt.hashSync('123456', 4),
+        expiresAt: Date.now() + 60_000,
+        attempts: 0,
+      });
       const res = await service.verifyOtp('runner@fmc.com', '123456');
       expect(res.status).toBe('success');
       expect(res.data.resetToken).toBeDefined();

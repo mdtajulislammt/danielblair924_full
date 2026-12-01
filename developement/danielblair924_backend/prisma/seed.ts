@@ -4,21 +4,33 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
 
-const connectionString =
-  process.env.DATABASE_URL ||
-  'postgresql://postgres:root@127.0.0.1:5434/testdb?schema=public';
+const connectionString = process.env.DATABASE_URL;
+if (!connectionString) {
+  console.error('❌ DATABASE_URL is not set. Refusing to seed.');
+  process.exit(1);
+}
 
 const pool = new pg.Pool({ connectionString });
 const adapter = new PrismaPg(pool);
 const prisma = new PrismaClient({ adapter });
 
+/** Seed passwords must come from the environment: no shared default credentials. */
+function requiredSeedPassword(key: string): string {
+  const value = process.env[key];
+  if (!value || value.length < 12) {
+    console.error(`❌ ${key} must be set (min 12 characters). Refusing to seed.`);
+    process.exit(1);
+  }
+  return value;
+}
+
 async function main() {
-  console.log('🌱 Starting FMC Platform Database Seed...');
+  console.log('🌱 Starting First Mile Club Database Seed...');
   console.log('Connecting to:', connectionString);
 
   // Strong production-grade distinct passwords for seed accounts
-  const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'FMC_Admin#Secure2026!';
-  const memberPassword = process.env.SEED_MEMBER_PASSWORD || 'FMC_Runner#Club2026!';
+  const adminPassword = requiredSeedPassword('SEED_ADMIN_PASSWORD');
+  const memberPassword = requiredSeedPassword('SEED_MEMBER_PASSWORD');
   const adminPasswordHash = await bcrypt.hash(adminPassword, 10);
   const memberPasswordHash = await bcrypt.hash(memberPassword, 10);
 
@@ -34,7 +46,7 @@ async function main() {
       email: 'admin@fmc.com',
       username: 'admin',
       passwordHash: adminPasswordHash,
-      fname: 'FMC',
+      fname: 'First Mile Club',
       lname: 'Administrator',
       role: 'SUPERADMIN',
       status: 'ACTIVE',
@@ -71,7 +83,7 @@ async function main() {
     {
       slug: 'centurion-pacer',
       name: 'Centurion Pacer',
-      description: 'Completed 100km total recorded distance across FMC events.',
+      description: 'Completed 100km total recorded distance across First Mile Club events.',
       tagType: 'EVENT',
       iconUrl: 'https://placehold.co/100x100/10b981/ffffff?text=100K',
     },
@@ -197,8 +209,8 @@ async function main() {
   // 5. Seed News Post
   await prisma.newsPost.create({
     data: {
-      title: 'Welcome to the FMC Global Season 2026',
-      body: '<p>Welcome runners, admins, and pacing enthusiasts to the revamped FMC portal.</p>',
+      title: 'Welcome to the First Mile Club Global Season 2026',
+      body: '<p>Welcome runners, admins, and pacing enthusiasts to the revamped First Mile Club portal.</p>',
       status: 'PUBLISHED',
       publishDate: new Date(),
       coverImageUrl: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800',

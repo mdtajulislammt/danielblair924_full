@@ -64,6 +64,18 @@ enum BadgeTagType {
   SPECIAL
 }
 
+enum ProductCategory {
+  APPAREL
+  ACCESSORIES
+  MEDALS
+}
+
+enum ChatMessageType {
+  TEXT
+  IMAGE
+  SYSTEM
+}
+
 enum NotificationType {
   SUBMISSION_APPROVED
   SUBMISSION_REJECTED
@@ -115,6 +127,9 @@ model User {
   stravaTokenExpiresAt DateTime? @map("strava_token_expires_at")
   isStravaConnected    Boolean   @default(false) @map("is_strava_connected")
 
+  // Club Chat moderation
+  isChatBanned Boolean @default(false) @map("is_chat_banned")
+
   // Relations
   submissions          Submission[]
   badges               UserBadge[]
@@ -125,6 +140,8 @@ model User {
   deviceTokens         DeviceToken[]
   notificationSettings NotificationSettings?
   newsPosts            NewsPost[]             @relation("AuthorNews")
+  chatMessages         ChatMessage[]
+  chatReports          ChatReport[]
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -229,11 +246,11 @@ model ChallengeParticipant {
 
 /// Participation records for events.
 model EventParticipant {
-  id        String   @id @default(uuid())
-  eventId   String   @map("event_id")
-  userId    String   @map("user_id")
-  joinedAt  DateTime @default(now()) @map("joined_at")
-  checkedIn Boolean  @default(false) @map("checked_in")
+  id          String    @id @default(uuid())
+  eventId     String    @map("event_id")
+  userId      String    @map("user_id")
+  joinedAt    DateTime  @default(now()) @map("joined_at")
+  checkedIn   Boolean   @default(false) @map("checked_in")
   checkedInAt DateTime? @map("checked_in_at")
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
@@ -265,9 +282,9 @@ model Submission {
   usedHashtag    Boolean @default(false) @map("used_hashtag")
 
   // Strava Auto-Sync metadata
-  stravaActivityId String?           @unique @map("strava_activity_id")
+  stravaActivityId String?          @unique @map("strava_activity_id")
   source           SubmissionSource @default(MANUAL)
-  summaryPolyline  String?           @map("summary_polyline") @db.Text
+  summaryPolyline  String?          @map("summary_polyline") @db.Text
 
   // Verification State
   status          SubmissionStatus @default(PENDING)
@@ -357,11 +374,11 @@ model NotificationSettings {
   badgeEarnedNotifications   Boolean @default(true) @map("badge_earned_notifications")
 
   // Member push preferences
-  pushEnabled                Boolean @default(true) @map("push_enabled")
-  submissionUpdates          Boolean @default(true) @map("submission_updates")
-  newEvents                  Boolean @default(true) @map("new_events")
-  newChallenges              Boolean @default(true) @map("new_challenges")
-  newsUpdates                Boolean @default(true) @map("news_updates")
+  pushEnabled       Boolean @default(true) @map("push_enabled")
+  submissionUpdates Boolean @default(true) @map("submission_updates")
+  newEvents         Boolean @default(true) @map("new_events")
+  newChallenges     Boolean @default(true) @map("new_challenges")
+  newsUpdates       Boolean @default(true) @map("news_updates")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -382,7 +399,7 @@ model Notification {
   readAt    DateTime?        @map("read_at")
   createdAt DateTime         @default(now()) @map("created_at")
 
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead])
   @@index([userId, createdAt])
@@ -398,7 +415,7 @@ model DeviceToken {
   updatedAt  DateTime @updatedAt @map("updated_at")
   lastSeenAt DateTime @default(now()) @map("last_seen_at")
 
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("device_tokens")
@@ -421,4 +438,70 @@ model UserSession {
 
   @@index([userId])
   @@map("user_sessions")
+}
+
+/// Club Chat messages (real-time via the /chat socket.io namespace).
+model ChatMessage {
+  id        String          @id @default(uuid())
+  roomId    String          @default("club-general") @map("room_id")
+  userId    String          @map("user_id")
+  content   String?         @db.VarChar(2000)
+  imageUrl  String?         @map("image_url")
+  type      ChatMessageType @default(TEXT)
+  replyToId String?         @map("reply_to_id")
+  isDeleted Boolean         @default(false) @map("is_deleted")
+  deletedAt DateTime?       @map("deleted_at")
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replyTo ChatMessage?  @relation("ChatReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies ChatMessage[] @relation("ChatReplies")
+  reports ChatReport[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([roomId, createdAt])
+  @@index([userId])
+  @@map("chat_messages")
+}
+
+/// Member reports of chat messages, reviewed by admins.
+model ChatReport {
+  id         String  @id @default(uuid())
+  messageId  String  @map("message_id")
+  reporterId String  @map("reporter_id")
+  reason     String? @db.VarChar(500)
+
+  message  ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  reporter User        @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([messageId, reporterId])
+  @@index([messageId])
+  @@map("chat_reports")
+}
+
+/// Club merchandise showcase (display only: no cart, payment or checkout).
+model Product {
+  id            String          @id @default(uuid())
+  title         String          @db.VarChar(120)
+  description   String?         @db.Text
+  price         Decimal         @db.Decimal(10, 2)
+  currency      String          @default("GBP") @db.VarChar(3)
+  category      ProductCategory
+  imageUrl      String          @map("image_url")
+  galleryImages String[]        @default([]) @map("gallery_images")
+  sizes         String[]        @default([])
+  /// Optional link to buy elsewhere (e.g. an external shop)
+  externalUrl   String?         @map("external_url")
+  isActive      Boolean         @default(true) @map("is_active")
+  isFeatured    Boolean         @default(false) @map("is_featured")
+  sortOrder     Int             @default(0) @map("sort_order")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive, category, sortOrder])
+  @@map("products")
 }

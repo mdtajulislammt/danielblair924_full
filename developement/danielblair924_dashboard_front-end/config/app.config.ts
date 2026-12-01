@@ -6,10 +6,10 @@ export const AppConfig = () => ({
   app: {
     // server endpoint
     url: URL,
-    name: "FMC",
+    name: "First Mile Club",
     slogan: "app",
     meta: {
-      description: "FMC First Mile Club",
+      description: "First Mile Club admin dashboard",
       keywords: "app",
     },
 

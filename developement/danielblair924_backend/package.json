@@ -22,6 +22,9 @@
     "prisma:seed": "node prisma/seed.js",
     "prisma:push": "prisma db push",
     "prisma:generate": "prisma generate",
+    "strava:sub:list": "node dist/src/scripts/strava-subscription.js list",
+    "strava:sub:create": "node dist/src/scripts/strava-subscription.js create",
+    "strava:sub:delete": "node dist/src/scripts/strava-subscription.js delete",
     "postinstall": "prisma skills sync || exit 0"
   },
   "dependencies": {

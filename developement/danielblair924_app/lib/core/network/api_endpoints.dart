@@ -23,6 +23,15 @@ class ApiEndpoints {
   static String challengeDestinations(String id) => '/challenges/$id/destinations';
   static String challengeParticipants(String id) => '/challenges/$id/participants';
 
+  // Club Chat (real-time messages go over the /chat socket)
+  static const String chatMessages = '/chat/messages';
+  static const String chatMedia = '/chat/media';
+  static String chatReport(String messageId) => '/chat/messages/$messageId/report';
+
+  // Club Showcase (merchandise, display only)
+  static const String products = '/products';
+  static String productDetails(String id) => '/products/$id';
+
   // Leaderboard & Members
   static const String leaderboard = '/members/leaderboard';
   static const String myStats = '/members/me/stats';

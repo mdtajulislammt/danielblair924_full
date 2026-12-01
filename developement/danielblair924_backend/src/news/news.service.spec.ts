@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { NewsService, formatNewsDate } from './news.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { MediaService } from './media.service.js';
 
 describe('NewsService', () => {
@@ -24,7 +25,7 @@ describe('NewsService', () => {
   const mockPost = {
     id: 'post-1',
     title: 'Community Marathon Update & Announcements',
-    body: '<p>Welcome runners to the annual FMC marathon!</p>',
+    body: '<p>Welcome runners to the annual First Mile Club marathon!</p>',
     coverImageUrl: '/uploads/news/cover-1.jpg',
     status: 'PUBLISHED',
     publishDate: mockDate,
@@ -65,6 +66,14 @@ describe('NewsService', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        {
+          provide: NotificationsService,
+          useValue: {
+            notifyUser: jest.fn(() => Promise.resolve()),
+            notifyAdmins: jest.fn(() => Promise.resolve()),
+            notifyAllMembers: jest.fn(() => Promise.resolve()),
+          },
+        },
         NewsService,
         { provide: PrismaService, useValue: prisma },
         { provide: MediaService, useValue: mediaService },
@@ -198,7 +207,7 @@ describe('NewsService', () => {
       const result = await service.create(
         {
           title: 'Community Marathon Update & Announcements',
-          body: '<p>Welcome runners to the annual FMC marathon!</p>',
+          body: '<p>Welcome runners to the annual First Mile Club marathon!</p>',
           coverImageUrl: '/uploads/news/cover-1.jpg',
         },
         'admin-1',

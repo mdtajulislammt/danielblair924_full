@@ -1,11 +1,13 @@
 import 'package:first_mile_club/core/navigation/navigation.dart';
 import 'package:first_mile_club/features/challenge/challenge.dart';
+import 'package:first_mile_club/features/chat/chat.dart';
 import 'package:first_mile_club/features/events/events.dart';
 import 'package:first_mile_club/features/home/home.dart';
 import 'package:first_mile_club/features/leaderboard/leaderboard.dart';
 import 'package:first_mile_club/features/news/news.dart';
 import 'package:first_mile_club/features/nfc/nfc.dart';
 import 'package:first_mile_club/features/profile/profile.dart';
+import 'package:first_mile_club/features/showcase/showcase.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -168,6 +170,23 @@ final userRoutes = [
       child: NfcCheckedInStatusScreen(
         args: state.extra as NfcCheckedInStatusScreenArgs,
       ),
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.clubChat,
+    pageBuilder: (context, state) =>
+        MaterialPage<void>(key: state.pageKey, child: const ClubChatScreen()),
+  ),
+  GoRoute(
+    path: AppRoutes.clubShowcase,
+    pageBuilder: (context, state) =>
+        MaterialPage<void>(key: state.pageKey, child: const ShowcaseScreen()),
+  ),
+  GoRoute(
+    path: AppRoutes.clubShowcaseProduct,
+    pageBuilder: (context, state) => MaterialPage<void>(
+      key: state.pageKey,
+      child: ProductDetailScreen(product: state.extra as Product?),
     ),
   ),
 ];

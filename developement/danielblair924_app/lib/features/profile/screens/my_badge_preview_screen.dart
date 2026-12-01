@@ -90,7 +90,7 @@ class MyBadgePreviewScreen extends ConsumerWidget {
                           ),
                           MyBadgeStatGroupItem(
                             label: 'CLUB',
-                            value: 'FMC\nOFFICIAL',
+                            value: 'FIRST MILE\nCLUB',
                           ),
                         ],
                       ),

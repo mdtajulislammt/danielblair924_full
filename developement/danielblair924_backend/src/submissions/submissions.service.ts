@@ -15,12 +15,14 @@ import {
   SubmissionStatus,
 } from '../generated/prisma/client.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { BadgeAwardService } from '../badges/badge-award.service.js';
 
 @Injectable()
 export class SubmissionsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
+    private readonly badgeAward: BadgeAwardService,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -728,13 +730,13 @@ export class SubmissionsService {
         },
       });
 
-      // 2. Accredit Distance
-      const calculatedDistance = submission.user.totalDistanceKm + submission.distanceKm;
-      await tx.user.update({
+      // 2. Accredit Distance (atomic increment so concurrent Strava syncs are not lost)
+      const creditedUser = await tx.user.update({
         where: { id: submission.userId },
         data: {
-          totalDistanceKm: calculatedDistance,
+          totalDistanceKm: { increment: submission.distanceKm },
         },
+        select: { totalDistanceKm: true },
       });
 
       // 3. Challenge Progress Accretion
@@ -752,7 +754,7 @@ export class SubmissionsService {
           await tx.challengeParticipant.update({
             where: { id: existingParticipant.id },
             data: {
-              individualKm: existingParticipant.individualKm + submission.distanceKm,
+              individualKm: { increment: submission.distanceKm },
             },
           });
         } else {
@@ -776,16 +778,11 @@ export class SubmissionsService {
         });
       }
 
-      return { updatedSubmission: updated, newTotalDistance: calculatedDistance };
+      return { updatedSubmission: updated, newTotalDistance: creditedUser.totalDistanceKm };
     });
 
-    // 4. Automated Gamification & Badges Engine
-    const unlockedBadges = await this.checkAndAwardBadges(
-      submission.userId,
-      submission.distanceKm,
-      newTotalDistance,
-      Boolean(submission.challengeId),
-    );
+    // 4. Milestone badges (shared with Strava auto-sync; sends BADGE_EARNED notifications)
+    const unlockedBadges = await this.badgeAward.onSubmissionApproved(submission.id);
 
     // Notify runner of approved submission
     const eventOrChallengeTitle = submission.event?.title || submission.challenge?.title || 'Open Run';
@@ -798,21 +795,6 @@ export class SubmissionsService {
         { route: 'run_history', submissionId: submission.id },
       )
       .catch((err) => console.error('Failed to send SUBMISSION_APPROVED notification:', err));
-
-    // Notify runner of any newly unlocked badges
-    if (unlockedBadges && unlockedBadges.length > 0) {
-      for (const badge of unlockedBadges) {
-        void this.notifications
-          .notifyUser(
-            submission.userId,
-            'BADGE_EARNED',
-            'New badge unlocked 🏅',
-            `Congratulations! You earned the "${badge.name}" badge.`,
-            { route: 'achievements', slug: badge.slug },
-          )
-          .catch((err) => console.error('Failed to send BADGE_EARNED notification:', err));
-      }
-    }
 
     return {
       status: 'success' as const,
@@ -905,121 +887,6 @@ export class SubmissionsService {
       },
       message: 'Submission rejected',
     };
-  }
-
-  // ---------------------------------------------------------------------------
-  // GAMIFICATION ENGINE: Milestone Badges Verification
-  // ---------------------------------------------------------------------------
-
-  private async checkAndAwardBadges(
-    userId: string,
-    runDistanceKm: number,
-    totalDistanceKm: number,
-    isChallenge: boolean,
-  ): Promise<Array<{ name: string; slug: string }>> {
-    const unlocked: Array<{ name: string; slug: string }> = [];
-
-    // Eligible badge candidates based on performance
-    const candidateSlugs: Array<{ slug: string; name: string; desc: string }> = [];
-
-    // First Mile / First Run Badge
-    candidateSlugs.push({
-      slug: 'first-run',
-      name: 'First Mile Finisher',
-      desc: 'Completed their very first verified run submission.',
-    });
-
-    if (runDistanceKm >= 5.0) {
-      candidateSlugs.push({
-        slug: '5k-finisher',
-        name: '5K Finisher',
-        desc: 'Completed a 5 km verified run.',
-      });
-    }
-
-    if (runDistanceKm >= 10.0) {
-      candidateSlugs.push({
-        slug: '10k-finisher',
-        name: '10K Finisher',
-        desc: 'Completed a 10 km verified run.',
-      });
-    }
-
-    if (runDistanceKm >= 21.0) {
-      candidateSlugs.push({
-        slug: 'half-marathon',
-        name: 'Half Marathoner',
-        desc: 'Conquered 21.1 km in a single run.',
-      });
-    }
-
-    if (totalDistanceKm >= 100.0) {
-      candidateSlugs.push({
-        slug: '100k-club',
-        name: 'Century Club (100K)',
-        desc: 'Accumulated over 100 km in lifetime runs.',
-      });
-    }
-
-    if (isChallenge) {
-      candidateSlugs.push({
-        slug: 'global-explorer',
-        name: 'Global Explorer',
-        desc: 'Contributed kilometers to the Run Around the World challenge.',
-      });
-    }
-
-    for (const candidate of candidateSlugs) {
-      try {
-        // Ensure badge exists in database
-        let badge = await this.prisma.badge.findUnique({
-          where: { slug: candidate.slug },
-        });
-
-        if (!badge) {
-          badge = await this.prisma.badge.create({
-            data: {
-              slug: candidate.slug,
-              name: candidate.name,
-              description: candidate.desc,
-              iconUrl: `/badges/${candidate.slug}.png`,
-              tagType: 'SPECIAL',
-              isActive: true,
-            },
-          });
-        }
-
-        // Check if user already earned this badge
-        const alreadyEarned = await this.prisma.userBadge.findUnique({
-          where: {
-            userId_badgeId: {
-              userId,
-              badgeId: badge.id,
-            },
-          },
-        });
-
-        if (!alreadyEarned) {
-          await this.prisma.userBadge.create({
-            data: {
-              userId,
-              badgeId: badge.id,
-            },
-          });
-
-          await this.prisma.badge.update({
-            where: { id: badge.id },
-            data: { earnedCount: { increment: 1 } },
-          });
-
-          unlocked.push({ name: badge.name, slug: badge.slug });
-        }
-      } catch {
-        // Non-blocking: continue awarding other badges if any error occurs
-      }
-    }
-
-    return unlocked;
   }
 
   // ---------------------------------------------------------------------------

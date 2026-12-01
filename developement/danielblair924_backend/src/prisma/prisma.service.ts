@@ -9,9 +9,10 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   private pool: pg.Pool;
 
   constructor() {
-    const connectionString =
-      process.env.DATABASE_URL ||
-      'postgresql://fmc_admin:fmc_secure_2026@localhost:5432/fmc_db?schema=public';
+    const connectionString = process.env.DATABASE_URL;
+    if (!connectionString) {
+      throw new Error('FATAL: DATABASE_URL environment variable is missing.');
+    }
     const pool = new pg.Pool({ connectionString });
     const adapter = new PrismaPg(pool);
     super({ adapter });

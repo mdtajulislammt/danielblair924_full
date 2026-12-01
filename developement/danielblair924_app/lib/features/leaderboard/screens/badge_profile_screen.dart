@@ -51,7 +51,7 @@ class BadgeProfileScreen extends ConsumerWidget {
               final totalDist = (member['totalDistanceKm'] as num?)?.toDouble() ?? 0.0;
               final joinDate = member['joinDate'] != null
                   ? member['joinDate'].toString().substring(0, 10)
-                  : 'FMC Member';
+                  : 'First Mile Club Member';
               final badgesList = member['badges'] as List? ?? [];
 
               return FullHeightScrollView(

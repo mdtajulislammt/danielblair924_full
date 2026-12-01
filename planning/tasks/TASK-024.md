@@ -3,7 +3,7 @@
 > **Task ID**: `TASK-024`  
 > **Title**: Club Merchandise & Product Showcase Catalog  
 > **Assignee**: `edith` (Backend), `friday` (Web Dashboard) & `thor` (Mobile)  
-> **Status**: `READY`  
+> **Status**: `DONE`  
 > **Priority**: `P2`  
 > **Complexity Tier**: `STANDARD`  
 > **Dependencies**: `TASK-021` (Mobile System Integration - DONE)  

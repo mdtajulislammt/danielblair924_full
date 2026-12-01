@@ -10,6 +10,7 @@
 > - ⚙️ **Project Tech Stack Config**: [project.config.md](project.config.md)
 > - 📋 **Existing Project Audit**: [docs/EXISTING_PROJECT_SUMMARY.md](docs/EXISTING_PROJECT_SUMMARY.md)
 > - 🔌 **Comprehensive API List**: [docs/API_LIST.md](docs/API_LIST.md)
+> - 🚀 **Backend setup, env vars, Strava, sockets & VPS deploy**: [developement/danielblair924_backend/README.md](developement/danielblair924_backend/README.md)
 >
 > ⚡ **সেশন কন্টিনিউয়েশন প্রম্পট (Next Session Command)**:
 > নতুন চ্যাট উইন্ডো খুলে শুধু এই এক লাইন বলুন:

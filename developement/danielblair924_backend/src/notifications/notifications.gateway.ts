@@ -8,17 +8,22 @@ import { Logger } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { checkCorsOrigin } from '../common/config/cors.js';
+import {
+  authenticateSocketToken,
+  extractSocketToken,
+} from '../common/ws/socket-auth.js';
 
 @WebSocketGateway({
   cors: {
-    origin: (process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:3001,https://firstmileclub.co.uk')
-      .split(',')
-      .map((s) => s.trim()),
+    origin: checkCorsOrigin,
     credentials: true,
   },
   path: '/socket.io',
 })
-export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class NotificationsGateway
+  implements OnGatewayConnection, OnGatewayDisconnect
+{
   @WebSocketServer()
   server: Server;
 
@@ -31,61 +36,37 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
 
   async handleConnection(client: Socket) {
     try {
-      const authHeader = client.handshake.headers.authorization;
-      const token =
-        client.handshake.auth?.token ||
-        (authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null);
+      const user = await authenticateSocketToken(
+        extractSocketToken(client),
+        this.jwtService,
+        this.prisma,
+      );
 
-      if (!token) {
-        this.logger.debug(`Rejecting unauthenticated websocket client: ${client.id}`);
-        client.disconnect(true);
-        return;
-      }
-
-      const payload = await this.jwtService.verifyAsync(token, {
-        secret: process.env.JWT_SECRET || 'fmc-jwt-super-secret-key-production-ready',
-      });
-
-      if (!payload || payload.type !== 'access' || !payload.sub) {
-        client.disconnect(true);
-        return;
-      }
-
-      // If token contains session id (sid), check session validity
-      if (payload.sid) {
-        const session = await this.prisma.userSession.findUnique({
-          where: { id: payload.sid },
-        });
-        if (!session || session.expiresAt <= new Date()) {
-          this.logger.debug(`Rejecting websocket client with expired/revoked session: ${client.id}`);
-          client.disconnect(true);
-          return;
-        }
-      }
-
-      const user = await this.prisma.user.findUnique({
-        where: { id: payload.sub },
-        select: { id: true, role: true, status: true },
-      });
-
-      if (!user || user.status === 'SUSPENDED') {
+      if (!user) {
+        this.logger.debug(
+          `Rejecting unauthenticated websocket client: ${client.id}`,
+        );
         client.disconnect(true);
         return;
       }
 
       // Attach user to socket data and join individual user room
-      client.data.userId = user.id;
-      client.data.role = user.role;
-      client.join(`user:${user.id}`);
+      (client.data as { userId?: string; role?: string }).userId = user.id;
+      (client.data as { userId?: string; role?: string }).role = user.role;
+      await client.join(`user:${user.id}`);
 
       // If user is ADMIN or SUPERADMIN, also join admins room
       if (user.role === 'ADMIN' || user.role === 'SUPERADMIN') {
-        client.join('admins');
+        await client.join('admins');
       }
 
-      this.logger.debug(`Websocket client connected: ${client.id} (user: ${user.id}, role: ${user.role})`);
-    } catch (err: any) {
-      this.logger.debug(`Failed websocket authentication for ${client.id}: ${err?.message}`);
+      this.logger.debug(
+        `Websocket client connected: ${client.id} (user: ${user.id}, role: ${user.role})`,
+      );
+    } catch (err) {
+      this.logger.debug(
+        `Failed websocket authentication for ${client.id}: ${err instanceof Error ? err.message : String(err)}`,
+      );
       client.disconnect(true);
     }
   }
@@ -106,4 +87,3 @@ export class NotificationsGateway implements OnGatewayConnection, OnGatewayDisco
     }
   }
 }
-

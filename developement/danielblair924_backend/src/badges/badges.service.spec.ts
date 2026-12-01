@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { BadgesService } from './badges.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { BadgeTagType } from '../generated/prisma/enums.js';
 
 describe('BadgesService', () => {
@@ -58,6 +59,14 @@ describe('BadgesService', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        {
+          provide: NotificationsService,
+          useValue: {
+            notifyUser: jest.fn(() => Promise.resolve()),
+            notifyAdmins: jest.fn(() => Promise.resolve()),
+            notifyAllMembers: jest.fn(() => Promise.resolve()),
+          },
+        },
         BadgesService,
         {
           provide: PrismaService,

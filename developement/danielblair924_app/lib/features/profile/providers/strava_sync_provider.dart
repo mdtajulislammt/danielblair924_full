@@ -102,11 +102,12 @@ class StravaSyncNotifier extends Notifier<StravaSyncState> {
       }
 
       final uri = Uri.parse(authUrl);
-      if (await canLaunchUrl(uri)) {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      // launchUrl reports failure itself; canLaunchUrl needs extra manifest
+      // queries on Android 11+ and can return false negatives.
+      if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         state = state.copyWith(
           isConnecting: false,
-          successMessage: 'Connecting Strava in browser... Please return here after authorizing.',
+          successMessage: 'Finish connecting in your browser. You will be brought back here automatically.',
         );
         return true;
       } else {
